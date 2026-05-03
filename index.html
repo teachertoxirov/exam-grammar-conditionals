@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EDUNEST — Grammar Test: Conditionals</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#e63946;--red-h:#c62d39;--red-dim:#fce8ea;--red-light:#fff5f5;--red-glow:rgba(230,57,70,.13);
+  --green:#22a55b;--green-dim:#e6f7ee;
+  --orange:#f59e0b;--orange-dim:#fef3c7;
+  --gray-50:#f9fafb;--gray-100:#f3f4f6;--gray-200:#e5e7eb;--gray-300:#d1d5db;
+  --gray-400:#9ca3af;--gray-500:#6b7280;--gray-600:#4b5563;--gray-700:#374151;
+  --gray-800:#1f2937;--gray-900:#111827;
+  --shadow:0 4px 24px rgba(0,0,0,.06);--shadow-lg:0 12px 40px rgba(0,0,0,.1);
+  --fh:'Space Grotesk',sans-serif;--fb:'DM Sans',sans-serif;--fm:'JetBrains Mono',monospace;
+  --r:10px;--r-lg:14px;--r-xl:18px
+}
+body{font-family:var(--fb);background:#f7f8fa;color:var(--gray-800);min-height:100vh}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--gray-300);border-radius:3px}
+
+/* ── LOCK SCREEN ── */
+#lock-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#fff5f5 0%,#fff 50%,#f0f4ff 100%)}
+.lock-card{background:#fff;border-radius:var(--r-xl);padding:52px 48px 44px;max-width:420px;width:calc(100% - 32px);box-shadow:0 8px 40px rgba(230,57,70,.09),0 2px 8px rgba(0,0,0,.04);border:1px solid var(--gray-100);text-align:center}
+.lock-logo{display:flex;align-items:center;justify-content:center;gap:11px;margin-bottom:8px}
+.lock-logo img{width:44px;height:44px;border-radius:10px;object-fit:contain}
+.lock-brand{font-family:var(--fh);font-weight:700;font-size:22px;color:var(--gray-900)}
+.lock-sub{font-size:11px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:var(--gray-400);margin-bottom:4px}
+.lock-test-name{font-family:var(--fh);font-size:16px;font-weight:600;color:var(--gray-700);margin-bottom:28px}
+.lock-divider{height:1px;background:var(--gray-100);margin:0 -48px 28px}
+.field-label{display:block;text-align:left;font-size:11.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--gray-500);margin-bottom:6px}
+.field-input{width:100%;padding:12px 14px;border:2px solid var(--gray-200);border-radius:var(--r);font-family:var(--fb);font-size:15px;color:var(--gray-800);outline:none;transition:border-color .2s,box-shadow .2s;margin-bottom:12px}
+.field-input:focus{border-color:var(--red);box-shadow:0 0 0 4px var(--red-glow)}
+.field-error{font-size:12px;color:var(--red);min-height:18px;text-align:left;margin-bottom:4px}
+.lock-btn{width:100%;padding:13px;background:var(--red);color:#fff;border:none;border-radius:var(--r);font-family:var(--fb);font-size:15px;font-weight:600;cursor:pointer;transition:background .2s;margin-top:6px}
+.lock-btn:hover{background:var(--red-h)}
+.lock-badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:22px}
+.lock-badge{background:var(--red-dim);color:var(--red);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:600}
+
+/* ── TOP BAR ── */
+#top-bar{position:fixed;top:0;left:0;right:0;z-index:100;height:54px;background:#fff;border-bottom:1.5px solid var(--gray-200);display:flex;align-items:center;padding:0 20px;gap:10px;box-shadow:0 1px 8px rgba(0,0,0,.05)}
+.tb-logo{width:28px;height:28px;border-radius:6px;object-fit:contain}
+.tb-brand{font-family:var(--fh);font-weight:700;font-size:15px;color:var(--gray-900)}
+.tb-pill{background:var(--red-dim);color:var(--red);font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:20px;letter-spacing:.5px;text-transform:uppercase}
+.tb-spacer{flex:1}
+.tb-name{font-size:12.5px;font-weight:500;color:var(--gray-500);max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#viol-badge{font-size:12px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--gray-100);color:var(--gray-400);transition:all .2s;font-family:var(--fm)}
+#viol-badge.on{background:var(--orange-dim);color:var(--orange)}
+#progress-wrap{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--gray-500);font-family:var(--fm)}
+
+/* ── EXAM SCREEN ── */
+#exam-screen{display:none;min-height:100vh;padding-top:74px;padding-bottom:90px}
+#exam-body{max-width:760px;margin:0 auto;padding:24px 20px 40px}
+
+/* ── HEADER CARD ── */
+.exam-header-card{background:#fff;border-radius:var(--r-lg);border:1.5px solid var(--gray-200);padding:18px 22px;margin-bottom:22px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow)}
+.ehc-icon{width:44px;height:44px;background:var(--red-dim);border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.ehc-title{font-family:var(--fh);font-weight:700;font-size:17px;color:var(--gray-900);margin-bottom:3px}
+.ehc-sub{font-size:12.5px;color:var(--gray-500)}
+
+/* ── Q CARDS ── */
+.q-card{background:#fff;border-radius:var(--r-lg);border:1.5px solid var(--gray-200);border-left:4px solid var(--gray-200);padding:20px 22px;margin-bottom:14px;box-shadow:var(--shadow);transition:border-color .2s,box-shadow .2s}
+.q-card:hover{box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.q-card.answered{border-left-color:var(--red)}
+.q-card-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
+.q-num-badge{min-width:30px;height:30px;background:var(--gray-100);color:var(--gray-500);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:12px;font-weight:700;flex-shrink:0;transition:all .2s}
+.q-card.answered .q-num-badge{background:var(--red);color:#fff}
+.q-stem{font-size:15px;line-height:1.65;color:var(--gray-800);font-weight:500;padding-top:4px;user-select:text}
+.q-stem em{font-style:normal;border-bottom:2px dashed var(--red);color:var(--gray-400);padding:0 6px;display:inline-block;min-width:52px;text-align:center}
+
+/* ── MCQ OPTIONS ── */
+.options-grid{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;gap:11px;padding:11px 15px;border:1.5px solid var(--gray-200);border-radius:var(--r);cursor:pointer;transition:all .15s;user-select:text;font-size:14.5px;color:var(--gray-700);line-height:1.5}
+.opt:hover{border-color:var(--red);background:var(--red-light)}
+.opt.selected{border-color:var(--red);background:var(--red-dim);color:var(--gray-900)}
+.opt.selected .opt-radio{border-color:var(--red);background:var(--red)}
+.opt.selected .opt-radio::after{display:block}
+.opt input[type=radio]{display:none}
+.opt-radio{width:18px;height:18px;border:2px solid var(--gray-300);border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.opt-radio::after{content:'';display:none;width:7px;height:7px;background:#fff;border-radius:50%}
+.opt-letter{font-family:var(--fm);font-weight:700;color:var(--red);font-size:13px;min-width:16px}
+.opt.selected .opt-letter{color:var(--red-h)}
+
+/* ── BOTTOM BAR ── */
+#bottom-bar{position:fixed;bottom:0;left:0;right:0;z-index:99;background:#fff;border-top:1.5px solid var(--gray-200);padding:10px 20px;display:none;align-items:center;gap:14px;box-shadow:0 -2px 10px rgba(0,0,0,.05)}
+#bottom-bar.show{display:flex}
+.bb-label{font-size:12px;font-weight:700;color:var(--gray-500);letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+.bb-bar-wrap{flex:1;height:8px;background:var(--gray-100);border-radius:4px;overflow:hidden}
+.bb-bar-fill{height:100%;background:linear-gradient(90deg,var(--red),#f97316);border-radius:4px;transition:width .4s;width:0%}
+.bb-count{font-family:var(--fm);font-size:12px;font-weight:600;color:var(--gray-600);white-space:nowrap}
+.bb-submit{padding:8px 22px;background:var(--red);color:#fff;border:none;border-radius:var(--r);font-family:var(--fb);font-size:13px;font-weight:700;cursor:pointer;transition:background .2s;white-space:nowrap}
+.bb-submit:hover{background:var(--red-h)}
+
+/* ── SUBMIT AREA ── */
+.submit-area{background:#fff;border-radius:var(--r-lg);border:1.5px solid var(--gray-200);padding:22px;margin-top:8px;text-align:center;box-shadow:var(--shadow)}
+.submit-area-msg{font-size:13.5px;color:var(--gray-500);margin-bottom:14px}
+.btn-submit-main{padding:14px 48px;background:var(--red);color:#fff;border:none;border-radius:var(--r);font-family:var(--fb);font-size:15px;font-weight:700;cursor:pointer;transition:background .2s,transform .1s}
+.btn-submit-main:hover{background:var(--red-h);transform:scale(.98)}
+
+/* ── OVERLAYS ── */
+.overlay{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(8px);background:rgba(0,0,0,.45)}
+.overlay.show{display:flex}
+.ov-card{background:#fff;border-radius:var(--r-xl);padding:38px 40px 34px;max-width:440px;width:calc(100% - 32px);box-shadow:0 24px 60px rgba(0,0,0,.18);text-align:center}
+.ov-icon{font-size:46px;margin-bottom:12px}
+.ov-title{font-family:var(--fh);font-weight:700;font-size:20px;color:var(--gray-900);margin-bottom:8px}
+.ov-msg{font-size:14px;color:var(--gray-500);line-height:1.6;margin-bottom:14px}
+.ov-badge{display:inline-flex;align-items:center;gap:5px;background:var(--orange-dim);color:var(--orange);font-size:12px;font-weight:600;padding:4px 13px;border-radius:20px;margin-bottom:18px}
+.ov-btn{padding:12px 32px;background:var(--red);color:#fff;border:none;border-radius:var(--r);font-family:var(--fb);font-size:15px;font-weight:600;cursor:pointer;transition:background .2s}
+.ov-btn:hover{background:var(--red-h)}
+.modal{position:fixed;inset:0;z-index:1100;display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px);background:rgba(0,0,0,.4)}
+.modal.show{display:flex}
+.modal-card{background:#fff;border-radius:var(--r-xl);padding:30px 36px;max-width:460px;width:calc(100% - 32px);box-shadow:var(--shadow-lg);text-align:center}
+.modal-icon{font-size:38px;margin-bottom:10px}
+.modal-title{font-family:var(--fh);font-weight:700;font-size:18px;margin-bottom:8px;color:var(--gray-900)}
+.modal-msg{font-size:13.5px;color:var(--gray-500);line-height:1.6;margin-bottom:16px}
+.modal-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.modal-cancel{padding:11px 26px;background:#fff;border:1.5px solid var(--gray-300);border-radius:var(--r);font-family:var(--fb);font-size:14px;font-weight:600;color:var(--gray-700);cursor:pointer}
+.modal-confirm{padding:11px 26px;background:var(--red);color:#fff;border:none;border-radius:var(--r);font-family:var(--fb);font-size:14px;font-weight:700;cursor:pointer}
+.modal-confirm:hover{background:var(--red-h)}
+
+/* ── RESULT SCREEN ── */
+#result-screen{display:none;padding:40px 16px 60px}
+.res-wrap{max-width:700px;margin:0 auto}
+.res-header{background:var(--red);padding:24px 28px;border-radius:var(--r-xl) var(--r-xl) 0 0}
+.res-header-top{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.res-brand{font-family:var(--fh);font-weight:700;font-size:20px;color:#fff}
+.res-sub{font-size:12px;color:rgba(255,255,255,.8)}
+.res-body{background:#fff;padding:28px;border-radius:0 0 var(--r-xl) var(--r-xl);box-shadow:var(--shadow-lg)}
+.res-banner{background:var(--gray-50);border:1.5px solid var(--gray-200);border-radius:var(--r-lg);padding:18px 24px;text-align:center;margin-bottom:22px}
+.res-banner-title{font-family:var(--fh);font-size:17px;font-weight:700;color:var(--gray-800);margin-bottom:4px}
+.res-banner-sub{font-size:13px;color:var(--gray-500)}
+.meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+.meta-item{background:var(--gray-50);border-radius:var(--r);padding:10px 14px}
+.meta-label{font-size:11px;color:var(--gray-500);display:block;margin-bottom:3px}
+.meta-val{font-size:14px;font-weight:700;color:var(--gray-800);font-family:var(--fm)}
+.res-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:22px}
+.act-btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:var(--r);font-family:var(--fb);font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;border:none;transition:all .15s}
+.act-outline{background:#fff;border:1.5px solid var(--gray-300);color:var(--gray-700)}.act-outline:hover{border-color:var(--gray-500)}
+.act-red{background:var(--red);color:#fff}.act-red:hover{background:var(--red-h)}
+.act-blue{background:#229ED9;color:#fff}.act-blue:hover{background:#1d8ec0}
+.ans-card{border:1.5px solid var(--gray-200);border-radius:var(--r-lg);overflow:hidden}
+.ans-card-hdr{background:var(--gray-100);padding:11px 18px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--gray-600)}
+.ans-row{display:flex;align-items:center;padding:10px 18px;border-bottom:1px solid var(--gray-100);gap:10px}
+.ans-row:last-child{border-bottom:none}
+.ans-row:nth-child(even){background:var(--gray-50)}
+.ans-qn{font-family:var(--fm);font-weight:700;color:var(--red);min-width:36px;font-size:12px}
+.ans-val{font-family:var(--fm);font-size:13px;color:var(--gray-800);font-weight:600}
+.ans-val.empty{font-style:italic;color:var(--gray-400);font-family:var(--fb);font-weight:400}
+.ans-text{font-size:13px;color:var(--gray-600);flex:1;user-select:text}
+
+@media(max-width:640px){
+  .lock-card{padding:36px 24px 30px}.lock-divider{margin:0 -24px 24px}
+  #exam-body{padding:16px 12px 40px}.q-card{padding:16px 14px}
+  .q-stem{font-size:14px}.opt{font-size:13.5px;padding:10px 12px}
+  .meta-grid{grid-template-columns:1fr 1fr}.res-body{padding:20px 16px}
+  .tb-name{display:none}.tb-brand{font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ LOCK SCREEN ══════════════ -->
+<div id="lock-screen">
+  <div class="lock-card">
+    <div class="lock-logo">
+      <img src="https://i.ibb.co/WWYjsWTh/image.png" alt="EDUNEST" onerror="this.style.display='none'">
+      <span class="lock-brand">EDUNEST</span>
+    </div>
+    <p class="lock-sub">Grammar Exam</p>
+    <p class="lock-test-name">Conditionals: Mastery Test</p>
+    <div class="lock-badges">
+      <span class="lock-badge">🔐 Code Required</span>
+      <span class="lock-badge">40 Questions</span>
+      <span class="lock-badge">MCQ</span>
+    </div>
+    <div class="lock-divider"></div>
+    <label class="field-label" for="inp-name">Your Full Name</label>
+    <input class="field-input" type="text" id="inp-name" placeholder="Enter your full name..." autocomplete="off">
+    <label class="field-label" for="inp-code">Access Code</label>
+    <input class="field-input" type="text" id="inp-code" placeholder="Enter access code..." autocomplete="off" style="letter-spacing:3px;font-family:var(--fm);font-weight:700;text-align:center">
+    <div class="field-error" id="lock-error"></div>
+    <button class="lock-btn" id="lock-btn">Start Test →</button>
+  </div>
+</div>
+
+<!-- ══════════════ VIOLATION OVERLAY ══════════════ -->
+<div class="overlay" id="viol-overlay">
+  <div class="ov-card">
+    <div class="ov-icon" id="vio-icon">⚠️</div>
+    <div class="ov-title" id="vio-title">Test Paused</div>
+    <div class="ov-msg" id="vio-msg">You left the test window. Please return to continue.</div>
+    <div class="ov-badge" id="vio-badge">⚠ Violations: 0</div>
+    <button class="ov-btn" id="vio-continue-btn">Continue Test →</button>
+  </div>
+</div>
+
+<!-- ══════════════ SUBMIT MODAL ══════════════ -->
+<div class="modal" id="submit-modal">
+  <div class="modal-card">
+    <div class="modal-icon">📋</div>
+    <div class="modal-title">Submit Your Answers?</div>
+    <div class="modal-msg" id="submit-modal-msg">Make sure you've answered all 40 questions before submitting.</div>
+    <div class="modal-actions">
+      <button class="modal-cancel" id="modal-cancel">Go Back</button>
+      <button class="modal-confirm" id="modal-confirm">Submit →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ EXAM SCREEN ══════════════ -->
+<div id="exam-screen">
+
+  <div id="top-bar">
+    <div style="display:flex;align-items:center;gap:8px">
+      <img src="https://i.ibb.co/WWYjsWTh/image.png" class="tb-logo" alt="" onerror="this.style.display='none'">
+      <span class="tb-brand">EDUNEST</span>
+      <span class="tb-pill">Grammar</span>
+    </div>
+    <div class="tb-spacer"></div>
+    <div id="progress-wrap">
+      <svg width="28" height="28" viewBox="0 0 28 28">
+        <circle cx="14" cy="14" r="11" fill="none" stroke="#e5e7eb" stroke-width="3"/>
+        <circle id="progress-ring" cx="14" cy="14" r="11" fill="none" stroke="#e63946" stroke-width="3"
+          stroke-linecap="round" stroke-dasharray="69.1" stroke-dashoffset="69.1"
+          transform="rotate(-90 14 14)" style="transition:stroke-dashoffset .4s"/>
+      </svg>
+      <span id="progress-text">0/40</span>
+    </div>
+    <span class="tb-name" id="tb-name"></span>
+    <span id="viol-badge">⚠ 0</span>
+  </div>
+
+  <div id="exam-body">
+    <div class="exam-header-card">
+      <div class="ehc-icon">📝</div>
+      <div>
+        <div class="ehc-title">Conditionals: Mastery Test</div>
+        <div class="ehc-sub">40 questions &nbsp;·&nbsp; Choose the correct option &nbsp;·&nbsp; EDUNEST Academy</div>
+      </div>
+    </div>
+
+    <div id="questions-container"></div>
+
+    <div class="submit-area">
+      <div class="submit-area-msg">Answered all questions? Submit your answers below.</div>
+      <button class="btn-submit-main" id="btn-submit">📤 Submit Answers</button>
+    </div>
+  </div>
+
+  <div id="bottom-bar">
+    <span class="bb-label">Progress</span>
+    <div class="bb-bar-wrap"><div class="bb-bar-fill" id="bb-fill"></div></div>
+    <span class="bb-count" id="bb-count">0 / 40</span>
+    <button class="bb-submit" id="bb-submit-btn">Submit →</button>
+  </div>
+</div>
+
+<!-- ══════════════ RESULT SCREEN ══════════════ -->
+<div id="result-screen">
+  <div class="res-wrap">
+    <div class="res-header">
+      <div class="res-header-top">
+        <img src="https://i.ibb.co/WWYjsWTh/image.png" style="width:34px;height:34px;border-radius:8px;object-fit:contain" alt="" onerror="this.style.display='none'">
+        <span class="res-brand">EDUNEST ACADEMY</span>
+      </div>
+      <div class="res-sub">Grammar Test — Conditionals Mastery</div>
+    </div>
+    <div class="res-body">
+      <div class="res-banner">
+        <div class="res-banner-title">✅ Answers Submitted Successfully</div>
+        <div class="res-banner-sub">Your answer sheet has been recorded and downloaded.</div>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-item"><span class="meta-label">👤 Student</span><span class="meta-val" id="r-name">—</span></div>
+        <div class="meta-item"><span class="meta-label">📅 Date</span><span class="meta-val" id="r-date">—</span></div>
+        <div class="meta-item"><span class="meta-label">⚠ Violations</span><span class="meta-val" id="r-vio">0</span></div>
+      </div>
+      <div class="res-actions">
+        <button class="act-btn act-outline" id="copy-btn">📋 Copy Answers</button>
+        <button class="act-btn act-red" id="pdf-btn">⬇ Download PDF</button>
+      </div>
+      <div class="ans-card">
+        <div class="ans-card-hdr">Answer Sheet — 40 Questions</div>
+        <div id="answer-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════
+ *  EDUNEST — CONDITIONALS MASTERY TEST
+ *  Access code: 0305
+ * ═══════════════════════════════════ */
+
+const ACCESS_CODE = '0305';
+const LETTERS = ['A','B','C'];
+
+const QUESTIONS = [
+  {q:1,  stem:"If you ____ ice, it melts.",                                           opts:["heat","will heat","heated"]},
+  {q:2,  stem:"If I ____ you, I wouldn't drink that third cup of coffee.",             opts:["am","would be","were"]},
+  {q:3,  stem:"I'll call you as soon as I ____ at the station.",                       opts:["arrive","will arrive","would arrive"]},
+  {q:4,  stem:"If they ____ the map, they wouldn't have gotten lost in the mountains.",opts:["didn't forget","hadn't forgotten","wouldn't forget"]},
+  {q:5,  stem:"What ____ if you won the lottery tomorrow?",                            opts:["do you do","will you do","would you do"]},
+  {q:6,  stem:"Plants die if they ____ enough water.",                                 opts:["won't get","don't get","wouldn't get"]},
+  {q:7,  stem:"If I ____ more time last night, I would have finished the report.",     opts:["have","had","had had"]},
+  {q:8,  stem:"If it ____ tomorrow, we'll have to cancel the picnic.",                 opts:["rains","will rain","rained"]},
+  {q:9,  stem:"Unless you ____ harder, you won't pass the exam.",                      opts:["study","don't study","will study"]},
+  {q:10, stem:"If he ____ the job, he would have to move to London.",                  opts:["gets","got","would get"]},
+  {q:11, stem:"I ____ better if I hadn't eaten so much cake at the party.",            opts:["would feel","would have felt","will feel"]},
+  {q:12, stem:"When you ____ oil on water, it floats.",                                opts:["drop","will drop","would drop"]},
+  {q:13, stem:"If I ____ that you were coming, I would have baked a cake.",            opts:["knew","would know","had known"]},
+  {q:14, stem:"If the sun ____, the day is bright.",                                   opts:["shines","will shine","shone"]},
+  {q:15, stem:"You ____ tired tomorrow if you don't go to bed now.",                   opts:["are","would be","will be"]},
+  {q:16, stem:"If we ____ a car, we could drive to the coast this weekend.",           opts:["have","had","would have"]},
+  {q:17, stem:"Had I known about the traffic, I ____ a different route.",              opts:["would take","will take","would have taken"]},
+  {q:18, stem:"If you ____ red and blue, you get purple.",                             opts:["mixed","mix","will mix"]},
+  {q:19, stem:"If she ____ earlier, she wouldn't have missed the bus.",                opts:["left","had left","would leave"]},
+  {q:20, stem:"I ____ that dress if I were you; it's too expensive.",                  opts:["won't buy","wouldn't buy","didn't buy"]},
+  {q:21, stem:"If the temperature ____ below zero, water freezes.",                    opts:["goes","will go","went"]},
+  {q:22, stem:"If I ____ the lottery, I would buy a boat, but I know I won't.",        opts:["win","won","had won"]},
+  {q:23, stem:"They ____ here by now if they hadn't taken the wrong turn.",            opts:["would be","will be","would have been"]},
+  {q:24, stem:"If you ____ help, just ask me.",                                        opts:["need","will need","would need"]},
+  {q:25, stem:"If I ____ rich, I'd spend my life traveling.",                          opts:["am","were","will be"]},
+  {q:26, stem:"If she ____ more, she would have done better in the interview.",        opts:["practiced","would practice","had practiced"]},
+  {q:27, stem:"What ____ if you saw a ghost?",                                         opts:["will you do","would you do","did you do"]},
+  {q:28, stem:"If you ____ water to 100°C, it boils.",                                opts:["heated","heat","are heating"]},
+  {q:29, stem:"We ____ to the beach if the weather stays like this.",                  opts:["go","would go","will go"]},
+  {q:30, stem:"If he ____ more carefully, he wouldn't have crashed the car.",          opts:["drove","had driven","would drive"]},
+  {q:31, stem:"If I ____ wings, I would fly everywhere.",                              opts:["have","had","would have"]},
+  {q:32, stem:"I'll be very upset if you ____ to my party.",                           opts:["don't come","won't come","wouldn't come"]},
+  {q:33, stem:"If they ____ enough money, they would have bought the house.",          opts:["have","had","had had"]},
+  {q:34, stem:"Wood ____ if you put it in water.",                                     opts:["floats","will float","would float"]},
+  {q:35, stem:"If I ____ his number, I would call him right now.",                     opts:["know","knew","had known"]},
+  {q:36, stem:"If she ____ the truth, she would have been very angry.",                opts:["knew","knows","had known"]},
+  {q:37, stem:"If you ____ your homework, you can go out.",                            opts:["finish","will finish","finished"]},
+  {q:38, stem:"We would have arrived on time if the train ____ delayed.",              opts:["wasn't","hadn't been","wouldn't be"]},
+  {q:39, stem:"If I ____ more sleep, I wouldn't be so tired today.",                   opts:["get","got","had gotten"]},
+  {q:40, stem:"If you ____ a snake, don't move.",                                      opts:["see","will see","saw"]},
+];
+
+/* ── STATE ── */
+let studentName='', violations=0, submitted=false, submittedDate='';
+let answers={};   // q -> letter
+
+const $=id=>document.getElementById(id);
+
+/* ── BUILD QUESTIONS ── */
+(function(){
+  const cont=$('questions-container');
+  QUESTIONS.forEach(({q,stem,opts})=>{
+    const card=document.createElement('div');
+    card.className='q-card'; card.id='qcard-'+q;
+    const stemHtml=stem.replace('____','<em>____</em>');
+    const optsHtml=opts.map((o,i)=>{
+      const L=LETTERS[i];
+      return `<label class="opt" id="opt-${q}-${L}" onclick="pick(${q},'${L}',this)">
+        <input type="radio" name="q${q}" value="${L}">
+        <span class="opt-radio"></span>
+        <span class="opt-letter">${L}</span>${o}
+      </label>`;
+    }).join('');
+    card.innerHTML=`
+      <div class="q-card-head">
+        <div class="q-num-badge">${q}</div>
+        <div class="q-stem">${stemHtml}</div>
+      </div>
+      <div class="options-grid">${optsHtml}</div>`;
+    cont.appendChild(card);
+  });
+})();
+
+/* ── LOCK SCREEN ── */
+$('inp-name').addEventListener('keydown',e=>{if(e.key==='Enter')$('inp-code').focus()});
+$('inp-code').addEventListener('keydown',e=>{if(e.key==='Enter')tryUnlock()});
+$('lock-btn').addEventListener('click',tryUnlock);
+
+function tryUnlock(){
+  const name=$('inp-name').value.trim();
+  const code=$('inp-code').value.trim();
+  $('lock-error').textContent='';
+  if(name.length<3){$('lock-error').textContent='Please enter your full name (min 3 characters).';$('inp-name').focus();return;}
+  if(code!==ACCESS_CODE){$('lock-error').textContent='Incorrect access code. Please ask your teacher.';$('inp-code').value='';$('inp-code').focus();return;}
+  studentName=name;
+  $('tb-name').textContent=name;
+  $('lock-screen').style.display='none';
+  $('exam-screen').style.display='block';
+  $('bottom-bar').classList.add('show');
+  enterFS(); attachProctoring(); blockKeys();
+}
+
+/* ── PICK ANSWER ── */
+function pick(q,letter,el){
+  if(submitted)return;
+  const card=$('qcard-'+q);
+  card.querySelectorAll('.opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  el.querySelector('input').checked=true;
+  answers[q]=letter;
+  card.classList.add('answered');
+  card.querySelector('.q-num-badge').style.cssText='background:var(--red);color:#fff';
+  updateProgress();
+}
+
+/* ── PROGRESS ── */
+function updateProgress(){
+  const done=Object.keys(answers).filter(k=>answers[k]).length;
+  const pct=done/40;
+  $('progress-ring').style.strokeDashoffset=(69.1*(1-pct)).toFixed(2);
+  $('progress-text').textContent=done+'/40';
+  $('bb-fill').style.width=(pct*100)+'%';
+  $('bb-count').textContent=done+' / 40';
+}
+
+/* ── FULLSCREEN ── */
+function enterFS(){const el=document.documentElement;(el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el);}
+function exitFS(){if(document.exitFullscreen)document.exitFullscreen().catch(()=>{});}
+
+/* ── PROCTORING ── */
+let fsExited=false;
+function attachProctoring(){
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!submitted)triggerV('⚠️','Test Paused','You switched tabs.')});
+  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!submitted){if(fsExited)triggerV('🖥️','Full Screen Required','You exited full screen.');else fsExited=true;}});
+  window.addEventListener('blur',()=>{if(!submitted&&!$('viol-overlay').classList.contains('show'))triggerV('⚠️','Test Paused','Window lost focus.');});
+}
+function triggerV(icon,title,msg){
+  if(submitted)return;
+  violations++;
+  $('vio-icon').textContent=icon; $('vio-title').textContent=title; $('vio-msg').textContent=msg;
+  $('vio-badge').textContent='⚠ Violations: '+violations;
+  const vb=$('viol-badge'); vb.textContent='⚠ '+violations; vb.classList.add('on');
+  $('viol-overlay').classList.add('show');
+}
+$('vio-continue-btn').addEventListener('click',()=>{$('viol-overlay').classList.remove('show');enterFS();});
+
+/* ── KEY BLOCKING ── */
+function blockKeys(){
+  document.addEventListener('keydown',e=>{
+    if(submitted)return;
+    if(['Escape','F11'].includes(e.key))e.preventDefault();
+    if((e.ctrlKey||e.metaKey)&&['c','v','a','p','w','t','n','s'].includes(e.key.toLowerCase()))e.preventDefault();
+  });
+  document.addEventListener('contextmenu',e=>{if(!submitted)e.preventDefault();});
+  document.addEventListener('copy',e=>{if(!submitted)e.preventDefault();});
+}
+
+/* ── SUBMIT ── */
+function openSubmitModal(){
+  const done=Object.keys(answers).filter(k=>answers[k]).length;
+  const unanswered=40-done;
+  $('submit-modal-msg').textContent=unanswered>0
+    ?`You have ${unanswered} unanswered question${unanswered>1?'s':''}. Are you sure you want to submit?`
+    :'All 40 questions answered. Ready to submit?';
+  $('submit-modal').classList.add('show');
+}
+$('btn-submit').addEventListener('click',openSubmitModal);
+$('bb-submit-btn').addEventListener('click',openSubmitModal);
+$('modal-cancel').addEventListener('click',()=>$('submit-modal').classList.remove('show'));
+$('modal-confirm').addEventListener('click',()=>{$('submit-modal').classList.remove('show');doSubmit();});
+
+function doSubmit(){
+  submitted=true;
+  submittedDate=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+  exitFS();
+  $('exam-screen').style.display='none';
+  downloadPDF();
+  showResult();
+}
+
+/* ── RESULT ── */
+function showResult(){
+  $('result-screen').style.display='block';
+  $('r-name').textContent=studentName;
+  $('r-date').textContent=submittedDate;
+  const vv=$('r-vio'); vv.textContent=violations; vv.style.color=violations>0?'var(--orange)':'var(--gray-600)';
+
+  const list=$('answer-list');
+  list.innerHTML=QUESTIONS.map(({q,opts})=>{
+    const letter=answers[q]||'';
+    const optText=letter?opts[LETTERS.indexOf(letter)]:'';
+    return `<div class="ans-row">
+      <span class="ans-qn">Q${q}</span>
+      <span class="ans-val ${letter?'':'empty'}">${letter||'—'}</span>
+      <span class="ans-text">${optText||'<em style="color:var(--gray-400)">No answer</em>'}</span>
+    </div>`;
+  }).join('');
+}
+
+/* ── COPY ── */
+$('copy-btn').addEventListener('click',()=>{
+  let t=`EDUNEST — Conditionals Mastery Test\nStudent: ${studentName}\nDate: ${submittedDate}\nViolations: ${violations}\n\n`;
+  QUESTIONS.forEach(({q,opts})=>{
+    const L=answers[q]||'';
+    const txt=L?opts[LETTERS.indexOf(L)]:'(no answer)';
+    t+=`Q${q}: ${L||'-'}) ${txt}\n`;
+  });
+  navigator.clipboard.writeText(t).then(()=>{
+    const b=$('copy-btn'); b.textContent='✓ Copied!';
+    setTimeout(()=>b.textContent='📋 Copy Answers',2200);
+  });
+});
+
+/* ── PDF ── */
+$('pdf-btn').addEventListener('click',downloadPDF);
+function downloadPDF(){
+  const{jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'pt',format:'a4'});
+  const pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight();
+
+  /* Header */
+  doc.setFillColor(230,57,70);doc.rect(0,0,pw,68,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(19);doc.setTextColor(255,255,255);
+  doc.text('EDUNEST ACADEMY',32,30);
+  doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(255,220,220);
+  doc.text('Grammar Test — Conditionals Mastery',32,48);
+
+  /* Meta */
+  let y=84;
+  doc.setFillColor(254,242,242);doc.setDrawColor(230,57,70);
+  doc.roundedRect(24,y,pw-48,36,4,4,'FD');
+  doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(107,114,128);
+  doc.text('STUDENT',32,y+12);doc.text('DATE',260,y+12);doc.text('VIOLATIONS',430,y+12);
+  doc.setFont('helvetica','normal');doc.setFontSize(11.5);doc.setTextColor(31,41,55);
+  doc.text(studentName,32,y+27);doc.text(submittedDate,260,y+27);doc.text(String(violations),430,y+27);
+  y+=50;
+
+  /* Column headers */
+  doc.setFillColor(230,57,70);doc.rect(24,y,pw-48,18,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(255,255,255);
+  doc.text('Q#',32,y+12);doc.text('Answer',72,y+12);doc.text('Option text',130,y+12);
+  y+=18;
+
+  /* Rows — 2 columns side by side */
+  const half=Math.ceil(QUESTIONS.length/2);
+  const colW=(pw-48)/2;
+
+  QUESTIONS.forEach(({q,opts},i)=>{
+    const col=i<half?0:1;
+    const row=i<half?i:i-half;
+    const x=24+col*colW;
+    const ry=y+row*17;
+
+    if(ry>ph-30){/* new page handled below — simple single-column fallback */}
+
+    const bg=i%2===0?[255,255,255]:[250,250,252];
+    doc.setFillColor(...bg);doc.rect(x,ry,colW,17,'F');
+
+    const L=answers[q]||'';
+    const txt=L?opts[LETTERS.indexOf(L)]:'(no answer)';
+
+    doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(230,57,70);
+    doc.text('Q'+q,x+6,ry+11);
+    doc.setTextColor(L?31:156,L?41:163,L?55:175);
+    doc.setFont('helvetica',L?'bold':'normal');
+    doc.text(L||'—',x+38,ry+11);
+    doc.setFont('helvetica','normal');doc.setTextColor(75,85,99);
+    const maxW=colW-80;
+    const shortened=doc.splitTextToSize(txt,maxW)[0];
+    doc.text(shortened,x+68,ry+11);
+  });
+
+  /* Footer */
+  const tp=doc.internal.getNumberOfPages();
+  for(let p=1;p<=tp;p++){
+    doc.setPage(p);doc.setFontSize(8);doc.setTextColor(156,163,175);
+    doc.text('EDUNEST ACADEMY — Conditionals Mastery Test',24,ph-12);
+    doc.text('Page '+p+'/'+tp,pw-24,ph-12,'right');
+  }
+
+  const safe=studentName.replace(/[^a-z0-9]/gi,'_');
+  doc.save(`EDUNEST_Grammar_Conditionals_${safe}_${new Date().toISOString().slice(0,10)}.pdf`);
+}
+</script>
+</body>
+</html>
